@@ -1,118 +1,112 @@
-# Marker based WebAR
+# Ex3---Hurdle-Game-2D
+## AIM:
+To develop a 2D game using C# program in unity.
 
-# AIM:
+## ALGORITHM:
+### STEP 1:
+Create a 2D project in unity.
 
-To create a marker-based WebAR experience using MindAR and Three.js, which detects an image marker and overlays an animated drummer raccoon model that plays background music when the marker is visible.
+### STEP 2:
+Add player,hurdles,coins,track in the frame and add the valid collider2D component.
 
-# ALGORITHM:
+### STEP 3:
+Click Assets->Create-># Script.
 
-## STEP 1-
-Initialize AR Environment – Set up camera, renderer, and container using MindARThree.
+### STEP 4:
+create player.cs and coinmanger script and add c# code.
 
-## STEP 2-
-Load the Image Marker – Import the .mind file (musicband.mind) for AR detection.
+### STEP 5:
+Click canvas->Gamemanager->add Score and value.
 
-## STEP 3-
-Set Up Lighting – Add a HemisphereLight to illuminate the 3D model.
+### STEP 6:
+Drag the script to player and coin.
 
-## STEP 4-
-Load and Configure the 3D Model – Import the GLTF drummer raccoon, adjust scale and position.
+### STEP 7:
+Run the scene and display the output.
 
-## STEP 5-
-Attach Model to Marker Anchor – Link the model to the first target’s anchor in the .mind file.
+## PROGRAM:
 
-## STEP 6-
-Add Audio and Marker Events – Load background audio and play/pause it on markerFound/markerLost.
+# Developed by:  YOGESH AR
+# Register no: 212225230312
 
-## STEP 7-
-Animate and Render the Scene – Use AnimationMixer to animate the model and render continuously with MindAR.
 
-# PROGRAM:
+### player.cs :
 
-## index.html
-~~~html
-<html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="./libs/mindar/mindar-image-three.prod.js"></script>
-        <script src="./main.js" type="module"></script>
-        <style>
-            html,body {position: relative; margin: 0; width: 100%; height: 100%; overflow: hidden;}
-        </style>
-<link rel = "icon" href="data:,">
-    </head>
-    <body>
-    </body>
-</html>
-~~~
+```C#
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using System.Threading;
 
-## main.js
-
-~~~js
-import {loadGLTF, loadAudio} from "./libs/loader.js";
-
-const THREE = window.MINDAR.IMAGE.THREE;
-
-document.addEventListener('DOMContentLoaded', () => {
-  const start = async () => {
-    const mindarThree = new window.MINDAR.IMAGE.MindARThree({
-      container: document.body,
-      imageTargetSrc: './asserts/musicband.mind',
-    });
-    const {renderer, scene, camera} = mindarThree;
-
-    const light = new THREE.HemisphereLight( 0xffffff, 0xbbbbff, 1 );
-    scene.add(light);
-
-    const gltf = await loadGLTF('./asserts/models/musicband-raccoon/scene.gltf');
-    gltf.scene.scale.set(0.1, 0.1, 0.1);
-    gltf.scene.position.set(0, -0.4, 0);
-
-    
-const anchor = mindarThree.addAnchor(0);
-    anchor.group.add(gltf.scene);
-
-const audioClip = await loadAudio("./asserts/sounds/musicband-background.mp3");
-const listener = new THREE.AudioListener();
-const audio = new THREE.PositionalAudio(listener);
-
-camera.add(listener);
-anchor.group.add(audio);
-
-audio.setRefDistance(100);
-audio.setBuffer(audioClip);
-audio.setLoop(true);
-anchor.onTargetFound = () =>
+public class player : MonoBehaviour
 {
-audio.play();
+    public float speed;
+    public float jumpforce;
+    private Rigidbody2D rb;
+    public CoinManager cc;
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        float moveinp = Input.GetAxisRaw("Horizontal");
+        transform.position += new Vector3(moveinp, 0, 0) * speed * Time.deltaTime;
+
+        if (Input.GetKeyDown(KeyCode.Space) && Mathf.Abs(rb.velocity.y) < 0.001f)
+        {
+            rb.AddForce(new Vector2(0, jumpforce), ForceMode2D.Impulse);
+        }
+    }
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Destroy"))
+        {
+            cc.coincount++;
+            Destroy(collision.gameObject);
+        }
+    }
 }
-anchor.onTargetLost = () => {
-audio.pause();
+
+```
+### CoinManager.cs :
+
+```C#
+
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class CoinManager : MonoBehaviour
+{
+    public int coincount;
+    public Text value;
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        value.text = coincount.ToString(); 
+    }
 }
 
-    const mixer = new THREE.AnimationMixer(gltf.scene);
-    const action = mixer.clipAction(gltf.animations[0]);
-    action.play();
-
-    const clock = new THREE.Clock();
-
-    await mindarThree.start();
-    renderer.setAnimationLoop(() => {
-      const delta = clock.getDelta();
-      gltf.scene.rotation.set(0, gltf.scene.rotation.y+delta, 0);
-      mixer.update(delta);
-      renderer.render(scene, camera);
-    });
-  }
-  start();
-});
-~~~
-
-
+```
 ## OUTPUT:
 
-<img width="495" height="566" alt="image" src="https://github.com/user-attachments/assets/f28c61f5-fa86-4123-bdf7-9f879781db2c" />
+<img width="1261" height="746" alt="image" src="https://github.com/user-attachments/assets/174e6e64-8f32-4528-b6e6-c24a3690a007" />
+
+
+
+<img width="1265" height="747" alt="image" src="https://github.com/user-attachments/assets/7c41dc6f-d051-4944-93e7-4d7bbba5287c" />
+
 
 ## RESULT:
 
-The experiment successfully demonstrates marker-based AR using MindAR and Three.js. The drummer raccoon model was successfully rendered and animated on the detected marker, and synchronized background audio was played, validating effective marker detection and real-time 3D rendering in a web-based AR environment.
+Thus a 2D game using C# program in unity is developed successfully.
